@@ -1,3 +1,3 @@
-import { summarizeDocuments } from './main';
+import { summarizeDocuments } from './summarizer';
 
 export { summarizeDocuments };
