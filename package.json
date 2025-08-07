@@ -28,8 +28,10 @@
   "license": "MIT",
   "dependencies": {
     "@langchain/core": "^0.3.66",
+    "@langchain/langgraph": "^0.4.2",
     "@langchain/openai": "^0.6.3",
     "@langchain/textsplitters": "^0.1.0",
+    "langchain": "^0.3.30",
     "zod": "^3.25.76"
   }
 }
