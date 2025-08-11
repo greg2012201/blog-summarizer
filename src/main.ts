@@ -1,5 +1,5 @@
-import { summarizeDocuments } from './summarizer/main';
-import { runDirectScraper, runSitemapBasedScraper } from './scraper/main';
+import { runSitemapBasedScraper } from './scraper/main';
+import graph from './summarizer/with-langgraph/graph';
 
 async function main() {
   const scappingResults = await runSitemapBasedScraper([
@@ -13,9 +13,12 @@ async function main() {
     return result.success;
   });
 
-  const summarized = summarizeDocuments(
-    filteredScrappedResults.flatMap((result) => result.posts),
-  );
+  const summarized = await graph.invoke({
+    contents: filteredScrappedResults.flatMap((result) =>
+      result.posts.map((post) => post.content),
+    ),
+  });
+  console.log('summarized', summarized.finalSummary);
 }
 
 void main();
