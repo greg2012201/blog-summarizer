@@ -26,7 +26,6 @@ const OverallState = Annotation.Root({
   summaries: Annotation<string[]>({
     reducer: (state, update) => state.concat(update),
   }),
-  collectedSummaries: Annotation<Document[]>,
   collapsedSummaries: Annotation<Document[]>,
   finalSummary: Annotation<string>,
 });
@@ -58,7 +57,7 @@ const mapSummaries = (state: typeof OverallState.State) => {
 
 const collectSummaries = async (state: typeof OverallState.State) => {
   return {
-    collectedSummaries: state.summaries.map(
+    collapsedSummaries: state.summaries.map(
       (summary) => new Document({ pageContent: summary }),
     ),
   };
@@ -72,7 +71,7 @@ async function _reduce(input: Document[]) {
 
 const collapseSummaries = async (state: typeof OverallState.State) => {
   const docLists = splitListOfDocs(
-    state.collectedSummaries,
+    state.collapsedSummaries,
     lengthFunction,
     MAX_TOKEN,
   );
