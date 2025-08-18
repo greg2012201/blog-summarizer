@@ -21,7 +21,6 @@ const llm = new ChatOpenAI({
   model: 'gpt-4o-mini',
   temperature: 0,
   apiKey: process.env.OPENAI_API_KEY,
-  maxConcurrency: 3,
 });
 
 const OverallState = Annotation.Root({
