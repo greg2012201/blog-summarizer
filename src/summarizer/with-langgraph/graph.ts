@@ -63,7 +63,7 @@ const collectSummaries = async (state: typeof OverallState.State) => {
   };
 };
 
-async function _reduce(input: Document[]) {
+async function reduceSummaries(input: Document[]) {
   const prompt = await reducePrompt.invoke({ docs: input });
   const response = await llm.invoke(prompt);
   return String(response.content);
@@ -77,7 +77,7 @@ const collapseSummaries = async (state: typeof OverallState.State) => {
   );
   const results = [];
   for (const docList of docLists) {
-    results.push(await collapseDocs(docList, _reduce));
+    results.push(await collapseDocs(docList, reduceSummaries));
   }
 
   return { collapsedSummaries: results };
@@ -93,7 +93,7 @@ async function shouldCollapse(state: typeof OverallState.State) {
 }
 
 const generateFinalSummary = async (state: typeof OverallState.State) => {
-  const response = await _reduce(state.collapsedSummaries);
+  const response = await reduceSummaries(state.collapsedSummaries);
   return { finalSummary: response };
 };
 
