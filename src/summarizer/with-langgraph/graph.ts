@@ -6,17 +6,22 @@ import { Document } from '@langchain/core/documents';
 import { StateGraph, Annotation, Send } from '@langchain/langgraph';
 import { ChatOpenAI } from '@langchain/openai';
 import { mapPrompt, reducePrompt } from './prompts';
+import { TokenTextSplitter } from '@langchain/textsplitters';
 
 const MAX_TOKEN = 1000;
 
 type SummaryState = {
   content: string;
 };
-
+const textSplitter = new TokenTextSplitter({
+  chunkSize: MAX_TOKEN,
+  chunkOverlap: 0,
+});
 const llm = new ChatOpenAI({
   model: 'gpt-4o-mini',
   temperature: 0,
   apiKey: process.env.OPENAI_API_KEY,
+  maxConcurrency: 3,
 });
 
 const OverallState = Annotation.Root({
@@ -96,13 +101,21 @@ const generateFinalSummary = async (state: typeof OverallState.State) => {
   const response = await reduceSummaries(state.collapsedSummaries);
   return { finalSummary: response };
 };
-
+const preProcess = async (state: typeof OverallState.State) => {
+  const docs = state.contents.map(
+    (content) => new Document({ pageContent: content }),
+  );
+  const splitDocs = await textSplitter.splitDocuments(docs);
+  return { contents: splitDocs.map((doc) => ({ content: doc.pageContent })) };
+};
 const graphBuilder = new StateGraph(OverallState)
   .addNode('generateSummary', generateSummary)
   .addNode('collectSummaries', collectSummaries)
   .addNode('collapseSummaries', collapseSummaries)
   .addNode('generateFinalSummary', generateFinalSummary)
-  .addConditionalEdges('__start__', mapSummaries, ['generateSummary'])
+  .addNode('preProcess', preProcess)
+  .addEdge('__start__', 'preProcess')
+  .addConditionalEdges('preProcess', mapSummaries, ['generateSummary'])
   .addEdge('generateSummary', 'collectSummaries')
   .addConditionalEdges('collectSummaries', shouldCollapse, [
     'collapseSummaries',
