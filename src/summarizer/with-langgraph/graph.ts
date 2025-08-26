@@ -18,8 +18,7 @@ const textSplitter = new TokenTextSplitter({
   chunkOverlap: 0,
 });
 const llm = new ChatOpenAI({
-  model: 'gpt-4o-mini',
-  temperature: 0,
+  model: 'gpt-5-mini',
   apiKey: process.env.OPENAI_API_KEY,
 });
 
