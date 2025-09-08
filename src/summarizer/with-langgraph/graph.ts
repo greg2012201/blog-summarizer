@@ -50,7 +50,7 @@ const generateSummary = async (
   return { summaries: [String(response.content)] };
 };
 
-const mapSummaries = (state: typeof OverallState.State) => {
+const mapContents = (state: typeof OverallState.State) => {
   return state.contents.map(
     (content) => new Send('generateSummary', { content }),
   );
@@ -111,12 +111,8 @@ const graphBuilder = new StateGraph(OverallState)
   .addNode('generateFinalSummary', generateFinalSummary)
   .addNode('preProcess', preProcess)
   .addEdge('__start__', 'preProcess')
-  .addConditionalEdges('preProcess', mapSummaries, ['generateSummary'])
+  .addConditionalEdges('preProcess', mapContents, ['generateSummary'])
   .addEdge('generateSummary', 'collectSummaries')
-  .addConditionalEdges('collectSummaries', shouldCollapse, [
-    'collapseSummaries',
-    'generateFinalSummary',
-  ])
   .addConditionalEdges('collapseSummaries', shouldCollapse, [
     'collapseSummaries',
     'generateFinalSummary',
