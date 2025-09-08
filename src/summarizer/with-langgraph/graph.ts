@@ -23,9 +23,7 @@ const llm = new ChatOpenAI({
 });
 
 const OverallState = Annotation.Root({
-  contents: Annotation<string[]>({
-    reducer: (state, update) => state.concat(update),
-  }),
+  contents: Annotation<string[]>(),
   summaries: Annotation<string[]>({
     reducer: (state, update) => state.concat(update),
   }),
