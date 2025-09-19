@@ -2,11 +2,11 @@ import { runSitemapBasedScraper } from './scraper/main';
 import graph from './summarizer/with-langgraph/graph';
 
 async function main() {
-  const scappingResults = await runSitemapBasedScraper([
+  const scrapingResults = await runSitemapBasedScraper([
     'https://www.aboutjs.dev',
   ]);
 
-  const filteredScrappedResults = scappingResults.filter((result) => {
+  const filteredScrapedResults = scrapingResults.filter((result) => {
     if (result.error) {
       console.error(`❌ ${result.url}: ${result.error}`);
     }
@@ -14,7 +14,7 @@ async function main() {
   });
 
   const summarized = await graph.invoke({
-    contents: filteredScrappedResults.flatMap((result) =>
+    contents: filteredScrapedResults.flatMap((result) =>
       result.posts.map((post) => post.content),
     ),
   });
