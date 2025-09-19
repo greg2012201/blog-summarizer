@@ -98,6 +98,7 @@ const generateFinalSummary = async (state: typeof OverallState.State) => {
   return { finalSummary: response };
 };
 const preProcess = async (state: typeof OverallState.State) => {
+  console.log('Preprocessing started...');
   const docs = state.contents.map(
     (content) => new Document({ pageContent: content }),
   );
@@ -113,6 +114,10 @@ const graphBuilder = new StateGraph(OverallState)
   .addEdge('__start__', 'preProcess')
   .addConditionalEdges('preProcess', mapContents, ['generateSummary'])
   .addEdge('generateSummary', 'collectSummaries')
+  .addConditionalEdges('collectSummaries', shouldCollapse, [
+    'collapseSummaries',
+    'generateFinalSummary',
+  ])
   .addConditionalEdges('collapseSummaries', shouldCollapse, [
     'collapseSummaries',
     'generateFinalSummary',
